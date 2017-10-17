@@ -1,38 +1,43 @@
-![Sequence Diegram](http://www.plantuml.com/plantuml/png/pLNTJjim6BtlKtpA1NTDADCOYbQcGZTM3TQkF-fDfSgDFnQlhctPJgjkDtiGdeudcPqs9K20QI2ncyYnFvzpV7niayHA3ItE4gpbNwWVmobdA6mCN7vdehRvy_ro9Kwvp6WCPn-7a5ghJ1n5OHX6nXARcL2bgbOKbO4EzlUX-wKIgTVlzZvrlhPlmQrmHico4ggFHabX43uZeQWX68_7zLPcKpVA4c8nXXCasere97pH30gG82ZnxrR8Z4K1KkJqZftBXF1K6XiVDXgDDwKftK4CKhbY9c2cvSgWdeYoQAAKYIHnKWuY_vMQ_SGF4w6tYgTshR2PI8fx4v7ak5D6c--DN22Zntk-aZADYPrccZKV4DGTU34d6m5RHQ-XOwlWNYnUGqiv9pjd-jk9O2MSvq5-IF8T_pQfVnApq-wL4TtlNJ16LMWvzQ0rDroDD2F9tCCLV2-iqXdkwWY7Lk4-ZFhd___k3LE4wzzNRJHpAzNslBeES9guF-VCdTcLp3XrPtYEe50lc36-rwsQ90aQ0skPQT-McR0tjzkEmobstZlGdJUkNMrDhpjuOM-Ud-lgIKw29stEZdvyqpXSfaiVlzAYYgklkCB_5gBoydxS5iMYPIEoSexYaMS1wl0hsEpODAyDuc2qxXrsn6KwmjlKbHb_QbloiDHDbbDSPlmPwRy7LRb5__RSHHFHAjFi7h8RC-ZRexDrw2sfjlCTN6JSileWVux_0000)
+![Sequence Diagram](http://www.plantuml.com/plantuml/png/rLNTRjCm5BxlKnpbOdTfrY765Ar3tGfZOYEbF-fDfSfDpeYfQrksqwfmmuFmT3m9Tfg4T6iPWaeJDr5yVFoTpz_vCOcDKD1XDCQ69ChGc4h23LmnYjnicQB1rl9IYPL6jMKJAtx5H9Pi6M-wlKOU0FoB0ZS49ZvHtjYidBqy6SBrco6anaWT1a6psGoq8IRJJPdAqltSzsl-9yV74BtV2TNhHxstDn-wMtWhd2LasIYzmA-nwgEMWck4TqWILE2DnsE_avdKxjAO60pX4ecoEme9MxIz4iNpQWIgEr9ja8FWUNmRdecOi5He4vwsMgqNjIFH80GXhJFbCDi8E-5rraHA7GXYgPm4xYiK_OAl9rmLZATcBR4TYmIF9ZpESQSqQPzhiK2QN1mvpuGgZCqqKxIzXr0qS6IAp1QCdeD7mU1HOJm7bwr2gQJf5oV12BZDQtaVvmS2RWh_QL3NDJL8kto8HXFPD2nng0sxlGTgHkAvmwjQyy0yhUZMaJ3eb1c0KV_sFyZWC4NuyUrx5_NS25aqhJM09SLSirFRk2kHiSGsyXn1ebfGhPtLNfl4CMeDQv4fzoyoEooh8LV5i9Ij-XQq4iV-xzQc5mqEBCu1YdltASl1HMtFpZv_L3XSfajNWhLRbGEm7EL_2h5pXlzU5qc3PIimOevyzqZVF0_WmrTlaxDfxko5tcZTExtXz-a8wx7trVbJcSdhnTTP7kC-O__G0O-WTcVfxnw-OC8xzJZLY_PBZkJbsVMwwKJPe-WhkCkOeVuWVvf_0W00)
 
 ```plantuml
 @startuml
 actor Alice
+participant Client
+participant OS
+participant Browser
+participant ownCloud
+participant IDP
 Alice -> Client: login
 Client -> ownCloud: GET https://.../status.php
-ownCloud -> Client: 200 OK
+Client <-- ownCloud: 200 OK
 Client -> ownCloud: PROPFIND https://.../webdav
-ownCloud -> Client: Response Header "WWW-Authenticate: Bearer realm="ownCloud""
+ownCloud --> Client: Response Header "WWW-Authenticate: Bearer realm="ownCloud""
 Client -> Client: listen on http://localhost:61113
 Client -> OS: open in browser\nhttps://.../apps/oauth2/authorize?\nresponse_type=code&\nclient_id=<someid>&\nredirect_uri=http://localhost:61113
 OS -> Browser: open \nhttps://.../apps/oauth2/authorize?\nresponse_type=code&\nclient_id=<someid>&\nredirect_uri=http://localhost:61113
 Browser -> ownCloud: GET\nhttps://.../apps/oauth2/authorize?\nresponse_type=code&\nclient_id=<someid>&\nredirect_uri=http://localhost:61113
-ownCloud -> Browser: Redirect to Login
+ownCloud --> Browser: Redirect to Login
 Browser -> ownCloud: GET \nhttps://.../login
-ownCloud -> Browser: Redirect to IDP
+ownCloud --> Browser: Redirect to IDP
 Browser -> IDP: GET \nhttps://idp.tld/...
-IDP -> Browser: Redirect back to ownCloud
+IDP --> Browser: Redirect back to ownCloud
 Browser -> ownCloud: GET \nhttps://.../login
-ownCloud -> Browser: Redirect to original Authorize URL
+ownCloud --> Browser: Redirect to original Authorize URL
 Browser -> ownCloud: GET\nhttps://.../apps/oauth2/authorize?\nresponse_type=code&\nclient_id=<someid>&\nredirect_uri=http://localhost:61113
-ownCloud -> Browser: The “Desktop Client“ application would like permission to access your account
+ownCloud --> Browser: The “Desktop Client“ application would like permission to access your account
 Alice -> Browser: click “Authorize“
 Browser -> ownCloud: POST\nhttps://.../apps/oauth2/authorize?\nresponse_type=code&\nclient_id=<someid>&redirect_uri=http://localhost:61113
-ownCloud -> Browser: Redirect http://localhost:61113?\ncode=b8jQreTvhv...
+ownCloud --> Browser: Redirect http://localhost:61113?\ncode=b8jQreTvhv...
 Browser -> Client: GET http://localhost:61113?\ncode=b8jQreTvhv...
 Client -> ownCloud: POST\nhttps://.../apps/oauth2/api/v1/token
-ownCloud -> Client: 200 OK - {"access_token":"UyP6InfhUe...
-Client -> Browser: Redirect to https://.../apps/oauth2/authorization-successful
+ownCloud --> Client: 200 OK - {"access_token":"UyP6InfhUe...
+Client --> Browser: Redirect to https://.../apps/oauth2/authorization-successful
 Browser -> ownCloud: GET\nhttps://.../apps/oauth2/authorization-successful
-ownCloud -> Browser: 200 OK
+ownCloud --> Browser: 200 OK
 Client -> ownCloud: PROPFIND https://.../webdav/\nAuthorization: Bearer UyP6InfhUed58Gy....
-ownCloud -> Client: 207 Multi-Status
+ownCloud --> Client: 207 Multi-Status
 @enduml
 ```
 
-to edit go to [PlantUML](http://www.plantuml.com/plantuml/uml/pLNBJXin5DtdAwvcmIupXAeKZHfA82sD2asQXxA953dZIyUDOrks9r7QJJ-aNzSlgJt9X046g0eItLX-N9zpV7pjUs8iqJPRy1f9hDJGuYp1Mjv2_HZEE4DXO-3oAnErpSZFovKuupAZCPo_7q9ghJ9n58LX63aycvbGfQfM19M13lRteVkf4gdNx_O-T3wtRy2jS4R9iXAgZqP9OH0-8g6e8HYFn_LMPbEtoX9YCOPJ9DgjQ2HyqGmAa20eyUzEo8n50LBaz8wTouJmL1eR7pOQZLUbBTr135AvO2PWfkNAe9w8icYYb8aaSL8E8jzApRxZkudGMyLJkrROJ2J5lOb8SjmfeystHYwGqUCz7qcPniHECysQzmZg3hoOqus0hQANqB5LS2SjNa9BEKzsplIt6y5AkCWJ-Jx9j_pRPFsZc9rshupeXhV165MXvTI3rjnoDTAC97CFL_0ziqfdk8iZ75g5-p3gN_p_jpTC4Nx__DL6CxTIRT-hcm2dYVjtpjoRNScCK_U6vmWAzO8PusVTgKcIe36mbfdsVPa9U_sxxJYSOkUz0zrvu_hLrlIwWsVsvkbvNRt9IV2apTdHjoyQXyjqwTElTAZYwok-yB-5gFoy7xP5iMZPYAoSetYWB40TVWIR6vlciK4SZDQzmuwuIaTuaxeonn-xbZnPwYRBAQuo_eJilmDLUKN_LkwYYMYLQNQ5xDeC-lheV1rwIwhjV0EN6RUiFiZBSUq41NL5_Wy0)
+to edit go to [PlantUML](http://www.plantuml.com/plantuml/uml/rLRTRjCm5BxFKnpbOdTfrY765ArZtGPZOYEbNTMRIfMRd15JrxPifrNXXWVXwNWIx3G9wTOo19CcRghu-FWxdx_puvvgGvJ9vymZYH4Akemcw4bhemcLX1iuPnIvsJ35WutbcH9BZMh39fRyd8aytJ1UNVIy8W049oLk14nyejnRhvozEXd1vPjRo8oHEWh3LgiLMgecrosPoShzE0WQ_WVx-n2_tmhLwyUzjrSVBZRmbZXDoSAhl21eiEgZbe9hX7T8KbJWZqQZe9kRpExIX1YCu0o9iZiA2Pjt_0h5zni4wZjIRP23u4Ly6vw9XB1CQ1CTjjlj5uqZyI028QqpvJ1T2plcJTP4IXqAOgaSXEvNAFe5Nu-vAXbFp4fY9n4fxervKk1EQDevrcAED3tPSvufLPYOIQvePmUXUE38b9aj6Jq7ZvB1Wy9u3YuRXL9BqozFWX5mNTJoBixt15mN_kEWhciQa7Pv7uscicLOwb0zkxq3QagIcSEhM_E9ULhHhIDXqAqo0CF-zN-GmTiCuSUtxnUePqR8iccj0ImfvfgTsiPTYfobjf5d21BLd6hjhFRQ94bGQrY9NBblaTjXMG-vEeQbRDMteBKuzdkxDhruyCJYF45nRpzbERYedUdHvuyARnVPmfLWurRL0An6-Pz2R9tXlzT5qd3H3esO8Ty-qjVF0mJmrL_dR58u-v4_NFKEh_XTDiHcx5rr_bXcYde9T5x4kClPFtJ00wZjMVgxXoySysupJlsY_P8ZVNbqkMevKNOe-WfkScPeC2YUPkyKUMh_I_m4)
